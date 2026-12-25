@@ -39,8 +39,10 @@ def _kill_process_group(process: subprocess.Popen[bytes]) -> None:
 
 def _feedback_features(data: bytes, format: str) -> frozenset[str]:
     if format == "lines":
+        # outside the f-string: Python 3.11 allows no backslash inside one
+        prefix = b"line\\0"
         return frozenset(
-            f"{hashlib.sha256(b'line\\0' + line.strip()).hexdigest()[:16]}:"
+            f"{hashlib.sha256(prefix + line.strip()).hexdigest()[:16]}:"
             f"{line.strip().decode(errors='replace')[:160]}"
             for line in data.splitlines()
             if line.strip()
